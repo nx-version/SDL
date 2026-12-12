@@ -32,6 +32,7 @@ struct SDL_PrivateAudioData
 {
     Uint8 *mixbuf;                            // buffer SDL fills each iteration
     AudioOutBuffer buffers[NUM_AUDIO_BUFFERS]; // libnx AUDOUT buffer pool
+    bool queued[NUM_AUDIO_BUFFERS];             // owned by AUDOUT until released
     int next;                                  // next pool slot to submit
 };
 
