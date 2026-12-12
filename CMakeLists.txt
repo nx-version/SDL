@@ -3580,6 +3580,11 @@ endif()
 sdl_glob_sources(${SDL3_SOURCE_DIR}/src/tray/*.c)
 
 if(SDL_GPU)
+  if(SWITCH)  # sdl-deko3d (GT3 Revisited): deko3d as SDL's private GPU driver
+    sdl_glob_sources("${SDL3_SOURCE_DIR}/src/gpu/deko3d/*.c")
+    set(SDL_GPU_PRIVATE 1)
+    set(HAVE_SDL_GPU TRUE)
+  endif()
   if(HAVE_DXGI1_6_H)
     sdl_glob_sources(
       "${SDL3_SOURCE_DIR}/src/gpu/d3d12/*.c"
