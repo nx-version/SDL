@@ -555,13 +555,12 @@ struct DK3D_Renderer
     bool group_overflow_logged;
     Uint64 copy_ns, copy_n, copy_ops, blit_ns, blit_n, span_dropped;
 
-    // Direct rendering (DK3D_DIRECT=0 turns it off): SDL's 2D renderer draws into its own backbuffer and blits it into
+    // Direct rendering: SDL's 2D renderer draws into its own backbuffer and blits it into
     // the swapchain image every frame. When the frame's first use of that backbuffer overwrites all of it (a render
     // pass that clears or discards), the frame draws into the swapchain image itself (acquired at that point) and the
     // final blit is skipped. The backbuffer's real storage then lags behind: it is copied back from the picture shown
     // last (a refill) before anything that needs its content.
     DK3D_Texture *backbuffer;  // the texture the present blit reads (learnt from DK3D_Blit), NULL until seen
-    bool direct_checked, direct_enabled;
     bool bb_decided;           // this frame's first use of the backbuffer has been seen
     bool bb_direct;            // ... and it draws into swapchain image bb_slot (acquired, not yet presented)
     int bb_slot;
@@ -1783,7 +1782,7 @@ static DK3D_Texture *DK3D_UseBackbuffer(DK3D_CommandBuffer *cb, DK3D_Texture *t,
     if (!r->bb_decided) {
         r->bb_decided = true;
         int slot;
-        if (fresh && r->direct_enabled && DK3D_AcquireSlot(r, r->window, &slot)) {
+        if (fresh && DK3D_AcquireSlot(r, r->window, &slot)) {
             r->bb_direct = true;
             r->bb_slot = slot;
             r->direct_frames += 1;
@@ -2386,11 +2385,6 @@ static void DK3D_Blit(SDL_GPUCommandBuffer *commandBuffer, const SDL_GPUBlitInfo
         info->source.w == DK3D_SCREEN_WIDTH && info->source.h == DK3D_SCREEN_HEIGHT &&
         info->destination.mip_level == 0 && info->destination.layer_or_depth_plane == 0 && info->destination.x == 0 && info->destination.y == 0 &&
         info->destination.w == DK3D_SCREEN_WIDTH && info->destination.h == DK3D_SCREEN_HEIGHT && info->flip_mode == SDL_FLIP_NONE) {
-        if (!r->direct_checked) {
-            r->direct_checked = true;
-            const char *v = SDL_getenv("DK3D_DIRECT");
-            r->direct_enabled = !(v && SDL_strcmp(v, "0") == 0);
-        }
         r->backbuffer = src;
         r->bb_stale = false;
     }
