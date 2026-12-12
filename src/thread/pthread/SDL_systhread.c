@@ -123,7 +123,7 @@ bool SDL_SYS_CreateThread(SDL_Thread *thread,
 
 void SDL_SYS_SetupThread(const char *name)
 {
-#ifdef HAVE_SIGNAL_H
+#if defined(HAVE_SIGNAL_H) && !defined(SDL_PLATFORM_SWITCH)
     int i;
     sigset_t mask;
 #endif
@@ -162,7 +162,7 @@ void SDL_SYS_SetupThread(const char *name)
 #endif
     }
 
-#ifdef HAVE_SIGNAL_H
+#if defined(HAVE_SIGNAL_H) && !defined(SDL_PLATFORM_SWITCH)
     // Mask asynchronous signals for this thread
     sigemptyset(&mask);
     for (i = 0; sig_list[i]; ++i) {
@@ -187,8 +187,8 @@ SDL_ThreadID SDL_GetCurrentThreadID(void)
 
 bool SDL_SYS_SetThreadPriority(SDL_ThreadPriority priority)
 {
-#ifdef SDL_PLATFORM_RISCOS
-    // FIXME: Setting thread priority does not seem to be supported
+#if defined(SDL_PLATFORM_RISCOS) || defined(SDL_PLATFORM_SWITCH)
+    // RISC OS / Switch (libnx): pthread scheduler priority APIs are unavailable
     return true;
 #else
     struct sched_param sched;

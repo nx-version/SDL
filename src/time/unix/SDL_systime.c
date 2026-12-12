@@ -194,7 +194,10 @@ bool SDL_TimeToDateTime(SDL_Time ticks, SDL_DateTime *dt, bool localTime)
          * The notable exception is Solaris, where the timezone offset must still be retrieved in the strictly POSIX.1-2008
          * compliant way.
          */
-#if (_POSIX_VERSION >= 202405L) || (!defined(sun) && !defined(__sun))
+#if defined(SDL_PLATFORM_SWITCH)
+        // libnx/newlib's struct tm has no tm_gmtoff; report UTC offset as 0.
+        dt->utc_offset = 0;
+#elif (_POSIX_VERSION >= 202405L) || (!defined(sun) && !defined(__sun))
         dt->utc_offset = (int)tm->tm_gmtoff;
 #else
         if (localTime) {
